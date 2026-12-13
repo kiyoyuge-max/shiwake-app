@@ -20,6 +20,19 @@
   allow="camera"></iframe>
 <script>
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+  // 第2版（2026-12-13）: 仕訳アプリが表示できると「shiwake-app-ok」が届く。
+  // 届かないとき（Google のログインを確かめ直す時など、枠の中に出せない）は、枠の外で開き直す。
+  (function () {
+    var EXEC = 'https://script.google.com/macros/s/AKfycbwMxaHYC1kXnEOQNHrOlK-2e5ll7WI1Cj44qnQbbPgYaMVFcQG66Lw-MOgin5cByAa3ug/exec';
+    var ok = false, timer = null;
+    function goOut() { if (!ok) location.replace(EXEC); }
+    window.addEventListener('message', function (e) {
+      if (e.data === 'shiwake-app-ok' && /\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) { ok = true; clearTimeout(timer); }
+    });
+    // 枠の中のページが読み終わってから 8 秒待つ。読み終わらなくても 40 秒で見切る
+    document.querySelector('iframe').addEventListener('load', function () { clearTimeout(timer); timer = setTimeout(goOut, 8000); });
+    timer = setTimeout(goOut, 40000);
+  })();
 </script>
 </body>
 </html>
